@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _waNumber = '963944943481'; // 0944943481 بصيغة دولية (سوريا)
@@ -34,7 +33,7 @@ class CreditBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: cs.surfaceContainerLow,
-          border: Border(top: BorderSide(color: cs.outlineVariant.withOpacity(0.5))),
+          border: Border(top: BorderSide(color: cs.outlineVariant)),
         ),
         child: Row(children: [
           Flexible(
@@ -52,9 +51,9 @@ class CreditBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          _Dot(FontAwesomeIcons.whatsapp, const Color(0xFF25D366), 'واتساب', _waUrl),
-          _Dot(FontAwesomeIcons.telegram, const Color(0xFF229ED9), 'تيليغرام', _tgUrl),
-          _Dot(FontAwesomeIcons.facebook, const Color(0xFF1877F2), 'فيسبوك', _fbUrl),
+          _Dot(Icons.chat_rounded, const Color(0xFF25D366), 'واتساب', _waUrl),
+          _Dot(Icons.send_rounded, const Color(0xFF229ED9), 'تيليغرام', _tgUrl),
+          _Dot(Icons.facebook, const Color(0xFF1877F2), 'فيسبوك', _fbUrl),
         ]),
       ),
     );
@@ -76,7 +75,7 @@ class _Dot extends StatelessWidget {
           onTap: () => _open(context, url),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-            child: FaIcon(icon, size: 16, color: color),
+            child: Icon(icon, size: 17, color: color),
           ),
         ),
       );
