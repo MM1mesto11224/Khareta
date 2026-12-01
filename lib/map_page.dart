@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'credit_bar.dart';
 import 'export_docx.dart';
 import 'export_pdf.dart';
 import 'model.dart';
@@ -392,7 +393,9 @@ class _MapPageState extends State<MapPage> {
       bottomNavigationBar: Material(
         elevation: 8,
         child: SafeArea(
-          child: SizedBox(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const CreditBar(),
+            SizedBox(
             height: 62,
             child: ListView(scrollDirection: Axis.horizontal, children: [
               _Act(Icons.subdirectory_arrow_left, 'فرع', _add),
@@ -404,7 +407,8 @@ class _MapPageState extends State<MapPage> {
               _Act(Icons.arrow_downward, 'أسفل', sel == null ? null : () => _shift(1)),
               _Act(Icons.delete_outline, 'حذف', sel == null || sel == root ? null : _delete),
             ]),
-          ),
+            ),
+          ]),
         ),
       ),
     );
@@ -466,6 +470,12 @@ class _MapPageState extends State<MapPage> {
               subtitle: Text('Tab فرع · Enter شقيق · F2 تعديل · Delete حذف · Ctrl+Z/Y'),
             ),
             const ListTile(leading: Icon(Icons.info_outline), title: Text('مجاني ومفتوح المصدر (MIT)')),
+            ListTile(
+              leading: const Icon(Icons.favorite_border),
+              title: const Text('من تصميم المدرس محمد مسطو'),
+              subtitle: const Text('اضغط للتواصل عبر واتساب'),
+              onTap: openWhatsApp(context),
+            ),
           ]),
         ),
       );
