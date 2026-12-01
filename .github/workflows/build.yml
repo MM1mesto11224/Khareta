@@ -45,16 +45,18 @@ jobs:
         shell: bash
         run: |
           NAME="مصمم خارطة المفاهيم"
-          # Windows: escapes \uXXXX so the title never depends on file encoding
+          # in-place sed that works on both GNU (Linux/Windows) and BSD (macOS)
+          patch() { sed -i.bak "$1" "$2" && rm -f "$2.bak"; }
+          # Windows: escapes \\uXXXX so the title never depends on file encoding
           ESC='\\u0645\\u0635\\u0645\\u0645 \\u062e\\u0627\\u0631\\u0637\\u0629 \\u0627\\u0644\\u0645\\u0641\\u0627\\u0647\\u064a\\u0645'
-          if [ -f windows/runner/main.cpp ]; then
-            sed -i "s/L\"khareeta\"/L\"$ESC\"/g" windows/runner/main.cpp
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            patch "s/L\"khareeta\"/L\"$ESC\"/g" windows/runner/main.cpp
             grep -q 'u0645' windows/runner/main.cpp || { echo "Windows title patch failed"; exit 1; }
             echo 'target_compile_options(${BINARY_NAME} PRIVATE "/utf-8")' >> windows/runner/CMakeLists.txt
           fi
           # Android / Linux: UTF-8 text is fine
           for f in android/app/src/main/AndroidManifest.xml linux/runner/my_application.cc; do
-            [ -f "$f" ] && sed -i "s/\"khareeta\"/\"$NAME\"/g" "$f"
+            if [ -f "$f" ]; then patch "s/\"khareeta\"/\"$NAME\"/g" "$f"; fi
           done
           # macOS: display name only (keeps khareeta.app path intact)
           PL=macos/Runner/Info.plist
@@ -62,6 +64,23 @@ jobs:
             /usr/libexec/PlistBuddy -c "Delete :CFBundleDisplayName" "$PL" 2>/dev/null || true
             /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $NAME" "$PL" || true
           fi
+      - name: Raise plugin compileSdk to 36 (Android)
+        if: matrix.target == 'apk'
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compilesdk.gradle <<'EOF'
+          allprojects {
+            afterEvaluate { p ->
+              if (p.plugins.hasPlugin('com.android.library')) {
+                def v = p.android.compileSdkVersion?.toString()?.replace('android-', '')
+                if (v != null && v.isInteger() && v.toInteger() < 36) {
+                  p.android.compileSdkVersion 36
+                }
+              }
+            }
+          }
+          EOF
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
