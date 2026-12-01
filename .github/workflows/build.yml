@@ -46,7 +46,20 @@ jobs:
         run: |
           NAME="مصمم خارطة المفاهيم"
           for f in android/app/src/main/AndroidManifest.xml windows/runner/main.cpp linux/runner/my_application.cc; do
-            [ -f "$f" ] && sed -i "s/\"khareeta\"/\"$NAME\"/g" "$f"
+            if [ -f "$f" ]; then
+              sed -i.bak "s/\"khareeta\"/\"$NAME\"/g" "$f"
+              rm -f "$f.bak"
+            fi
+          done
+      - name: Raise compileSdk to 36
+        if: matrix.target == 'apk'
+        shell: bash
+        run: |
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
+            if [ -f "$f" ]; then
+              sed -i -E 's/compileSdk(Version)?[[:space:]]*=?[[:space:]]*[^[:space:]]+/compileSdk = 36/' "$f"
+              grep -n "compileSdk" "$f"
+            fi
           done
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
