@@ -61,38 +61,5 @@ jobs:
               grep -n "compileSdk" "$f"
             fi
           done
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - run: flutter test
-      - run: ${{ matrix.cmd }}
-      - name: Sign APK (only if keystore secrets exist)
-        if: matrix.target == 'apk'
-        shell: bash
-        env:
-          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          if [ -z "$KS_B64" ]; then echo "No keystore secrets: APK stays debug-signed"; exit 0; fi
-          echo "$KS_B64" | base64 -d > release.keystore
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          OUT=build/app/outputs/flutter-apk/app-release.apk
-          cp "$OUT" unsigned.apk
-          "$BT/zipalign" -f -p 4 unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks release.keystore --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out "$OUT" aligned.apk
-          "$BT/apksigner" verify "$OUT"
-          rm -f release.keystore unsigned.apk aligned.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: khareeta-${{ matrix.target }}
-          path: ${{ matrix.out }}
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: dist }
-      - run: cd dist && for d in */; do zip -r "${d%/}.zip" "$d"; done
-      - uses: softprops/action-gh-release@v2
-        with: { files: dist/*.zip }
+      - name: Force compileSdk 36 for all Android modules
+        if: matrix.
