@@ -36,21 +36,26 @@ class CreditBar extends StatelessWidget {
           border: Border(top: BorderSide(color: cs.outlineVariant)),
         ),
         child: Row(children: [
-          Flexible(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: () => _open(context, _waUrl),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Text(
-                  'من تصميم المدرس محمد مسطو',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: muted, fontWeight: FontWeight.w600),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: () => _open(context, _waUrl),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'من تصميم المدرس محمد مسطو',
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 12, color: muted, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-          const Spacer(),
           _Dot(Icons.chat_rounded, const Color(0xFF25D366), 'واتساب', _waUrl),
           _Dot(Icons.send_rounded, const Color(0xFF229ED9), 'تيليغرام', _tgUrl),
           _Dot(Icons.facebook, const Color(0xFF1877F2), 'فيسبوك', _fbUrl),
